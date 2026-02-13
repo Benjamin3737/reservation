@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - Réservation Spa & Services{% endblock %}
+
+{% block content %}
+    <div style="max-width: 500px; margin: 0 auto;">
+        <h1 style="text-align: center; color: #333; margin-bottom: 30px;">Connexion</h1>
+
+        {% if error %}
+            <div class="alert alert-error">
+                {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="_username" value="{{ last_username }}" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="_password" required>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; margin-bottom: 0;">
+                    <input type="checkbox" name="_remember_me" style="width: auto; margin-right: 10px;">
+                    Se souvenir de moi
+                </label>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                Se connecter
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px;">
+            Pas encore inscrit? <a href="{{ path('app_register') }}" style="color: #667eea; text-decoration: none;">Cliquez ici pour vous inscrire</a>
+        </p>
+    </div>
+{% endblock %}

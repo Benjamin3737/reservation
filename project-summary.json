@@ -1,0 +1,299 @@
+{
+  "project": {
+    "name": "Réservation Spa & Services Hôtel",
+    "framework": "Symfony 8.0",
+    "language": "PHP 8.2+",
+    "database": "SQLite/MySQL",
+    "created": "2026-02-13",
+    "status": "Complete"
+  },
+  "features": {
+    "authentication": {
+      "registration": true,
+      "login": true,
+      "logout": true,
+      "hashing": "bcrypt",
+      "csrf_protection": true
+    },
+    "reservations": {
+      "create": true,
+      "read": true,
+      "update": true,
+      "delete": true,
+      "list": true
+    },
+    "calendar": {
+      "monthly_view": true,
+      "daily_slots": true,
+      "custom_implementation": true,
+      "no_external_bundle": true
+    },
+    "validation": {
+      "centralized": true,
+      "min_duration_minutes": 30,
+      "max_duration_hours": 4,
+      "slot_alignment": "30 minutes",
+      "no_overlap": true,
+      "business_hours": "08:00-19:00",
+      "days": "Monday-Saturday",
+      "no_past_reservations": true
+    }
+  },
+  "endpoints": {
+    "public": [
+      {
+        "method": "GET",
+        "path": "/",
+        "description": "Home page"
+      },
+      {
+        "method": "GET",
+        "path": "/register",
+        "description": "Registration form"
+      },
+      {
+        "method": "POST",
+        "path": "/register",
+        "description": "Create account"
+      },
+      {
+        "method": "GET",
+        "path": "/login",
+        "description": "Login form"
+      },
+      {
+        "method": "POST",
+        "path": "/login",
+        "description": "Authenticate"
+      },
+      {
+        "method": "GET",
+        "path": "/service",
+        "description": "List services"
+      },
+      {
+        "method": "GET",
+        "path": "/service/{id}",
+        "description": "Service details"
+      }
+    ],
+    "protected": [
+      {
+        "method": "GET",
+        "path": "/logout",
+        "description": "Logout"
+      },
+      {
+        "method": "GET",
+        "path": "/calendar/{service}/{date}",
+        "description": "View calendar and availability"
+      },
+      {
+        "method": "GET",
+        "path": "/reservation",
+        "description": "List my reservations"
+      },
+      {
+        "method": "GET",
+        "path": "/reservation/create/{service}/{date}",
+        "description": "Create reservation form"
+      },
+      {
+        "method": "POST",
+        "path": "/reservation/create/{service}/{date}",
+        "description": "Store reservation"
+      },
+      {
+        "method": "GET",
+        "path": "/reservation/{id}/edit",
+        "description": "Edit reservation form"
+      },
+      {
+        "method": "POST",
+        "path": "/reservation/{id}/edit",
+        "description": "Update reservation"
+      },
+      {
+        "method": "POST",
+        "path": "/reservation/{id}/delete",
+        "description": "Delete reservation"
+      }
+    ]
+  },
+  "entities": {
+    "User": {
+      "fields": [
+        "id: integer (PK)",
+        "email: string (unique)",
+        "password: string (bcrypt)",
+        "roles: json",
+        "reservations: Collection"
+      ],
+      "implements": [
+        "UserInterface",
+        "PasswordAuthenticatedUserInterface"
+      ]
+    },
+    "Service": {
+      "fields": [
+        "id: integer (PK)",
+        "name: string",
+        "description: string",
+        "reservations: Collection"
+      ],
+      "services": [
+        "Spa",
+        "Massage",
+        "Salle de sport",
+        "Espace détente"
+      ]
+    },
+    "Reservation": {
+      "fields": [
+        "id: integer (PK)",
+        "user_id: integer (FK)",
+        "service_id: integer (FK)",
+        "startAt: DateTimeImmutable",
+        "endAt: DateTimeImmutable",
+        "createdAt: DateTimeImmutable"
+      ],
+      "relations": [
+        "ManyToOne User",
+        "ManyToOne Service"
+      ]
+    }
+  },
+  "validation_rules": [
+    {
+      "rule": "endAt > startAt",
+      "description": "End time must be strictly greater than start time"
+    },
+    {
+      "rule": "duration >= 30 minutes",
+      "description": "Minimum duration is 30 minutes"
+    },
+    {
+      "rule": "duration <= 4 hours",
+      "description": "Maximum duration is 4 hours"
+    },
+    {
+      "rule": "startAt > now",
+      "description": "Cannot reserve in the past"
+    },
+    {
+      "rule": "08:00 <= time <= 19:00",
+      "description": "Service hours are 08:00-19:00"
+    },
+    {
+      "rule": "Monday-Saturday",
+      "description": "No reservations on Sunday"
+    },
+    {
+      "rule": "time % 30 == 0",
+      "description": "Slot alignment: times must be on 30-minute boundaries"
+    },
+    {
+      "rule": "no_overlap",
+      "description": "No two reservations for same service can overlap"
+    }
+  ],
+  "file_structure": {
+    "src": {
+      "Controller": [
+        "AuthController.php",
+        "ServiceController.php",
+        "CalendarController.php",
+        "ReservationController.php",
+        "ApiController.php"
+      ],
+      "Entity": [
+        "User.php",
+        "Service.php",
+        "Reservation.php"
+      ],
+      "Repository": [
+        "UserRepository.php",
+        "ServiceRepository.php",
+        "ReservationRepository.php"
+      ],
+      "Service": [
+        "ReservationValidator.php"
+      ],
+      "Command": [
+        "InitDataCommand.php"
+      ]
+    },
+    "templates": {
+      "root": [
+        "base.html.twig",
+        "home.html.twig"
+      ],
+      "auth": [
+        "login.html.twig",
+        "register.html.twig"
+      ],
+      "service": [
+        "list.html.twig",
+        "detail.html.twig"
+      ],
+      "calendar": [
+        "show.html.twig"
+      ],
+      "reservation": [
+        "index.html.twig",
+        "edit.html.twig"
+      ]
+    },
+    "config": [
+      "bundles.php",
+      "packages/doctrine.yaml",
+      "packages/framework.yaml",
+      "packages/security.yaml",
+      "packages/routing.yaml",
+      "routes.yaml"
+    ]
+  },
+  "test_user": {
+    "email": "test@example.com",
+    "password": "password123",
+    "role": "ROLE_USER"
+  },
+  "initialization": {
+    "command": "php bin/console app:init-data",
+    "creates": [
+      "4 services (Spa, Massage, Salle de sport, Espace détente)",
+      "1 test user"
+    ]
+  },
+  "getting_started": {
+    "step_1": "composer install",
+    "step_2": "php bin/console doctrine:database:create",
+    "step_3": "php bin/console doctrine:migrations:migrate --no-interaction",
+    "step_4": "php bin/console app:init-data",
+    "step_5": "php -S localhost:8000 -t public"
+  },
+  "documentation": {
+    "README.md": "Installation and usage",
+    "TESTING.md": "Test scenarios and validation",
+    "ARCHITECTURE.md": "Technical architecture",
+    "IMPLEMENTATION.md": "Implementation details"
+  },
+  "deployment": {
+    "options": [
+      "Docker Compose (compose.yaml + Dockerfile)",
+      "Manual PHP server",
+      "Production server (Apache/Nginx)"
+    ]
+  },
+  "code_metrics": {
+    "total_files": 36,
+    "controllers": 5,
+    "entities": 3,
+    "repositories": 3,
+    "services": 1,
+    "templates": 8,
+    "config_files": 6,
+    "commands": 1,
+    "documentation": 4
+  }
+}

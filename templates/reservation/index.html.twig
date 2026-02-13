@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations - Réservation Spa & Services{% endblock %}
+
+{% block content %}
+    <h1 style="margin-bottom: 30px;">📋 Mes réservations</h1>
+
+    {% if reservations %}
+        <div>
+            {% for reservation in reservations %}
+                <div class="reservation-item">
+                    <h4>{{ reservation.service.name }}</h4>
+                    <p>
+                        <strong>Date :</strong> {{ reservation.startAt|date('d/m/Y', 'Europe/Paris') }}<br>
+                        <strong>Heure :</strong> {{ reservation.startAt|date('H:i', 'Europe/Paris') }} - {{ reservation.endAt|date('H:i', 'Europe/Paris') }}<br>
+                        <strong>Durée :</strong>
+                        {% set diff = reservation.startAt.diff(reservation.endAt) %}
+                        {% if diff.h > 0 %}
+                            {{ diff.h }}h {% if diff.i > 0 %}{{ diff.i }}min{% endif %}
+                        {% else %}
+                            {{ diff.i }}min
+                        {% endif %}<br>
+                        <strong>Statut :</strong>
+                        {% if reservation.startAt > 'now'|date_create %}
+                            <span style="color: #155724;">✓ À venir</span>
+                        {% else %}
+                            <span style="color: #999;">✓ Passée</span>
+                        {% endif %}
+                    </p>
+                    <div>
+                        {% if reservation.startAt > 'now'|date_create %}
+                            <a href="{{ path('app_reservation_edit', {id: reservation.id}) }}" class="btn btn-primary" style="margin-right: 10px;">
+                                ✎ Modifier
+                            </a>
+                            <form action="{{ path('app_reservation_delete', {id: reservation.id}) }}" method="post" style="display: inline;">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ reservation.id) }}">
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('Confirmer la suppression?')">
+                                    🗑️ Supprimer
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="padding: 40px; text-align: center; color: #999; background: #f9f9f9; border-radius: 8px;">
+            Vous n'avez pas encore de réservations.<br>
+            <a href="{{ path('app_service_list') }}" style="color: #667eea; text-decoration: none;">Découvrez nos services</a> et effectuez votre première réservation!
+        </p>
+    {% endif %}
+
+    <div style="margin-top: 40px;">
+        <a href="{{ path('app_service_list') }}" class="btn btn-secondary">← Retour aux services</a>
+    </div>
+{% endblock %}

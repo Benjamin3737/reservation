@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - Réservation Spa & Services{% endblock %}
+
+{% block content %}
+    <div style="max-width: 500px; margin: 0 auto;">
+        <h1 style="text-align: center; color: #333; margin-bottom: 30px;">Créer un compte</h1>
+
+        {% if error %}
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirmer le mot de passe</label>
+                <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                S'inscrire
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px;">
+            Déjà inscrit? <a href="{{ path('app_login') }}" style="color: #667eea; text-decoration: none;">Connectez-vous ici</a>
+        </p>
+    </div>
+{% endblock %}

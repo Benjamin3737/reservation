@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier réservation - Réservation Spa & Services{% endblock %}
+
+{% block content %}
+    <h1 style="margin-bottom: 30px;">✎ Modifier ma réservation</h1>
+
+    <div style="max-width: 600px;">
+        {% if error %}
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <div style="background: #f0f4ff; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+            <p><strong>Service :</strong> {{ reservation.service.name }}</p>
+            <p><strong>Créée le :</strong> {{ reservation.createdAt|date('d/m/Y à H:i', 'Europe/Paris') }}</p>
+        </div>
+
+        <form method="post">
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" value="{{ reservation.startAt|date('Y-m-d', 'Europe/Paris') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="start_time">Heure de début</label>
+                <input type="time" id="start_time" name="start_time" value="{{ reservation.startAt|date('H:i', 'Europe/Paris') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="end_time">Heure de fin</label>
+                <input type="time" id="end_time" name="end_time" value="{{ reservation.endAt|date('H:i', 'Europe/Paris') }}" required>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary">
+                    💾 Enregistrer les modifications
+                </button>
+                <a href="{{ path('app_reservation_list') }}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

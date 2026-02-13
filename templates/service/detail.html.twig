@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ service.name }} - Réservation Spa & Services{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+            <h1>{{ service.name }}</h1>
+            <p style="color: #666; font-size: 16px; margin-top: 10px;">{{ service.description }}</p>
+        </div>
+        <a href="{{ path('app_service_list') }}" class="btn btn-secondary">← Retour</a>
+    </div>
+
+    <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 30px 0;">
+        <h3 style="color: #333; margin-bottom: 15px;">📅 Informations de réservation</h3>
+        <ul style="list-style: none;">
+            <li style="padding: 5px 0;">✓ Disponible de <strong>08h00 à 19h00</strong></li>
+            <li style="padding: 5px 0;">✓ Du <strong>lundi au samedi</strong></li>
+            <li style="padding: 5px 0;">✓ Créneaux de <strong>30 minutes</strong></li>
+            <li style="padding: 5px 0;">✓ Durée : <strong>30 minutes à 4 heures</strong></li>
+        </ul>
+    </div>
+
+    <div style="margin: 30px 0;">
+        <h3 style="color: #333; margin-bottom: 20px;">Consulter le calendrier</h3>
+
+        <div class="form-group">
+            <label for="calendar_date">Sélectionner une date :</label>
+            <input type="date" id="calendar_date" value="{{ todayDate }}" min="{{ todayDate }}">
+        </div>
+
+        <button onclick="openCalendar()" class="btn btn-primary">
+            Voir le calendrier
+        </button>
+    </div>
+
+    {% if not app.user %}
+        <div style="background: #ffe0e0; padding: 20px; border-radius: 8px; margin-top: 30px; text-align: center;">
+            <p style="color: #c41e3a; margin-bottom: 15px;">
+                👤 Vous devez être connecté pour effectuer une réservation.
+            </p>
+            <a href="{{ path('app_login') }}" class="btn btn-primary">Se connecter</a>
+            <a href="{{ path('app_register') }}" class="btn btn-secondary">S'inscrire</a>
+        </div>
+    {% endif %}
+
+    <script>
+        function openCalendar() {
+            const selectedDate = document.getElementById('calendar_date').value;
+            const serviceName = "{{ service.name|replace({' ': '-'})|lower }}";
+            window.location.href = `/calendar/${serviceName}/${selectedDate}`;
+        }
+
+        // Permettre l'appui sur Entrée
+        document.getElementById('calendar_date').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') openCalendar();
+        });
+    </script>
+{% endblock %}

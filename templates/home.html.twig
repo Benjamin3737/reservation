@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Réservation Spa & Services{% endblock %}
+
+{% block content %}
+    <h1>Bienvenue à notre hôtel</h1>
+    <p style="margin: 20px 0; font-size: 16px; color: #666;">
+        Découvrez nos services de luxe et réservez vos créneaux préférés dès maintenant.
+    </p>
+
+    {% if not app.user %}
+        <div style="background: #f0f4ff; padding: 20px; border-radius: 8px; margin: 30px 0;">
+            <h3 style="color: #667eea; margin-bottom: 10px;">Pour réserver, veuillez vous connecter</h3>
+            <div class="auth-links">
+                <a href="{{ path('app_login') }}" class="btn btn-primary">Se connecter</a>
+                <a href="{{ path('app_register') }}" class="btn btn-secondary">S'inscrire</a>
+            </div>
+        </div>
+    {% endif %}
+
+    <h2 style="margin-top: 40px; color: #333;">Nos services</h2>
+    <div class="grid">
+        <div class="card">
+            <div style="font-size: 40px; margin-bottom: 10px;">🧖</div>
+            <h3>Spa</h3>
+            <p>Détente et relaxation totale dans notre spa haut de gamme. Profitez de soins reconstitutants et apaisants.</p>
+            <a href="{{ path('app_calendar_show', {service: 'Spa', date: 'today'}) }}" class="btn btn-primary">Voir disponibilités</a>
+        </div>
+        <div class="card">
+            <div style="font-size: 40px; margin-bottom: 10px;">💆</div>
+            <h3>Massage</h3>
+            <p>Massages thérapeutiques professionnels pour soulager vos tensions. Nos thérapeutes sont certifiés.</p>
+            <a href="{{ path('app_calendar_show', {service: 'Massage', date: 'today'}) }}" class="btn btn-primary">Voir disponibilités</a>
+        </div>
+        <div class="card">
+            <div style="font-size: 40px; margin-bottom: 10px;">🏋️</div>
+            <h3>Salle de sport</h3>
+            <p>Équipements modernes pour votre fitness et bien-être. Accès complet à toutes les installations.</p>
+            <a href="{{ path('app_calendar_show', {service: 'Salle de sport', date: 'today'}) }}" class="btn btn-primary">Voir disponibilités</a>
+        </div>
+        <div class="card">
+            <div style="font-size: 40px; margin-bottom: 10px;">🌿</div>
+            <h3>Espace détente</h3>
+            <p>Espace privatif exclusive pour votre détente et relaxation. Idéal pour se déconnecter du quotidien.</p>
+            <a href="{{ path('app_calendar_show', {service: 'Espace détente', date: 'today'}) }}" class="btn btn-primary">Voir disponibilités</a>
+        </div>
+    </div>
+
+    <div style="margin-top: 40px; padding: 20px; background: #f9f9f9; border-radius: 8px;">
+        <h3 style="color: #333; margin-bottom: 15px;">ℹ️ Information sur les réservations</h3>
+        <ul style="list-style: none; line-height: 2;">
+            <li>✓ Nos services sont disponibles de <strong>08h00 à 19h00</strong>, du lundi au samedi</li>
+            <li>✓ Créneaux par tranches de <strong>30 minutes</strong></li>
+            <li>✓ Durée minimale : <strong>30 minutes</strong></li>
+            <li>✓ Durée maximale : <strong>4 heures</strong></li>
+            <li>✓ Accès immédiat après connexion et inscription</li>
+        </ul>
+    </div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Calendrier - {{ service.name }} - Réservation Spa{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>{{ service.name }}</h1>
+        <a href="{{ path('app_service_list') }}" class="btn btn-secondary">← Retour aux services</a>
+    </div>
+
+    <p style="color: #666; margin-bottom: 20px;">
+        {{ service.description }}
+    </p>
+
+    {% if not app.user %}
+        <div class="alert alert-error">
+            👤 Vous devez être <a href="{{ path('app_login') }}" style="color: #c41e3a; text-decoration: underline;">connecté</a> pour réserver un créneau.
+        </div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <div>
+            <h2 style="color: #333; margin-bottom: 20px;">Créneaux disponibles du {{ date|date('d/m/Y', 'Europe/Paris') }}</h2>
+
+            {% if daySlots %}
+                <div class="slots-grid">
+                    {% for slot in daySlots %}
+                        <div class="slot {% if slot.available %}available{% else %}booked{% endif %}">
+                            {{ slot.start }} - {{ slot.end }}
+                            {% if slot.booked %}
+                                <div style="font-size: 12px; color: #999;">Réservé</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #999; padding: 20px; text-align: center;">Aucun créneau disponible pour cette date.</p>
+            {% endif %}
+
+            {% if app.user and daySlots %}
+                <form method="post" action="{{ path('app_reservation_create', {service: service.id, date: date|date('Y-m-d', 'Europe/Paris')}) }}" style="margin-top: 30px;">
+                    <div class="form-group">
+                        <label for="start_time">Heure de début</label>
+                        <select id="start_time" name="start_time" required>
+                            <option value="">-- Sélectionner une heure de début --</option>
+                            {% for slot in daySlots %}
+                                {% if slot.available %}
+                                    <option value="{{ slot.start }}">{{ slot.start }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="end_time">Heure de fin</label>
+                        <select id="end_time" name="end_time" required>
+                            <option value="">-- Sélectionner une heure de fin --</option>
+                            {% for slot in daySlots %}
+                                {% if slot.available %}
+                                    <option value="{{ slot.end }}">{{ slot.end }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    {% if error %}
+                        <div class="alert alert-error">
+                            {{ error }}
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                        Réserver maintenant
+                    </button>
+                </form>
+            {% elseif not app.user and daySlots %}
+                <a href="{{ path('app_login') }}" class="btn btn-primary" style="width: 100%; padding: 12px; text-align: center; display: block; margin-top: 20px;">
+                    Se connecter pour réserver
+                </a>
+            {% endif %}
+        </div>
+
+        <div>
+            <h3 style="color: #333; margin-bottom: 20px;">📅 Calendrier</h3>
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                <thead>
+                    <tr style="background: #667eea; color: white;">
+                        <th style="padding: 5px; border: 1px solid #ddd;">Lun</th>
+                        <th style="padding: 5px; border: 1px solid #ddd;">Mar</th>
+                        <th style="padding: 5px; border: 1px solid #ddd;">Mer</th>
+                        <th style="padding: 5px; border: 1px solid #ddd;">Jeu</th>
+                        <th style="padding: 5px; border: 1px solid #ddd;">Ven</th>
+                        <th style="padding: 5px; border: 1px solid #ddd;">Sam</th>
+                        <th style="padding: 5px; border: 1px solid #ddd;">Dim</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set weekRow = [] %}
+                    {% for dayItem in monthCalendar %}
+                        {% if dayItem.day is null %}
+                            <td style="padding: 5px; border: 1px solid #ddd; background: #f9f9f9;">
+                        {% elseif dayItem.isToday %}
+                            <td style="padding: 5px; border: 1px solid #ddd; background: #fff3cd; font-weight: bold;">
+                                <a href="{{ path('app_calendar_show', {service: service.slug|default(service.name|lower), date: dayItem.date}) }}" style="text-decoration: none; color: #333;">
+                                    {{ dayItem.day }}
+                                </a>
+                        {% elseif dayItem.fullyBooked %}
+                            <td style="padding: 5px; border: 1px solid #ddd; background: #f8d7da;">
+                                {{ dayItem.day }}
+                        {% elseif dayItem.hasReservations %}
+                            <td style="padding: 5px; border: 1px solid #ddd; background: #d4edda;">
+                                <a href="{{ path('app_calendar_show', {service: service.slug|default(service.name|lower), date: dayItem.date}) }}" style="text-decoration: none; color: #155724;">
+                                    {{ dayItem.day }}
+                                </a>
+                        {% else %}
+                            <td style="padding: 5px; border: 1px solid #ddd;">
+                                <a href="{{ path('app_calendar_show', {service: service.slug|default(service.name|lower), date: dayItem.date}) }}" style="text-decoration: none; color: #667eea;">
+                                    {{ dayItem.day }}
+                                </a>
+                        {% endif %}
+                            </td>
+                        {% if (loop.index) % 7 == 0 and not loop.last %}</tr><tr>{% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px; font-size: 12px;">
+                <p><strong>Légende:</strong></p>
+                <p>🟨 Aujourd'hui</p>
+                <p>🟩 Créneaux disponibles</p>
+                <p>🟥 Jour complet</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
